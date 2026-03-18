@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, Alert, TextInput } from 'react-native'
-import { BarCodeScanner } from 'expo-barcode-scanner'
+import { CameraView, useCameraPermissions } from 'expo-camera'
 import { Ionicons } from '@expo/vector-icons'
 import { colors } from '../lib/theme'
 import { supabase } from '../lib/supabase'
@@ -14,7 +14,7 @@ interface BarcodeScannerScreenProps {
 
 export default function BarcodeScannerScreen({ navigation, route }: BarcodeScannerScreenProps) {
   const { tenant } = useAuthStore()
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null)
+  const [permission, requestPermission] = useCameraPermissions()
   const [scanned, setScanned] = useState(false)
   const [manualCode, setManualCode] = useState('')
   const [showManual, setShowManual] = useState(false)
@@ -22,14 +22,6 @@ export default function BarcodeScannerScreen({ navigation, route }: BarcodeScann
 
   const mode = route.params?.mode || 'search' // 'search' | 'assign'
   const productId = route.params?.productId // for 'assign' mode
-
-  useEffect(() => {
-    const getPermission = async () => {
-      const { status } = await BarCodeScanner.requestPermissionsAsync()
-      setHasPermission(status === 'granted')
-    }
-    getPermission()
-  }, [])
 
   const handleBarCodeScanned = async ({ data }: { type: string; data: string }) => {
     if (scanned || searching) return
@@ -94,7 +86,7 @@ export default function BarcodeScannerScreen({ navigation, route }: BarcodeScann
     handleBarCodeScanned({ type: 'manual', data: manualCode.trim() })
   }
 
-  if (hasPermission === null) {
+  if (!permission) {
     return (
       <View style={styles.centered}>
         <Text style={styles.messageText}>Solicitando permiso de cámara...</Text>
@@ -102,13 +94,17 @@ export default function BarcodeScannerScreen({ navigation, route }: BarcodeScann
     )
   }
 
-  if (hasPermission === false) {
+  if (!permission.granted) {
     return (
       <View style={styles.centered}>
         <Ionicons name="camera-outline" size={64} color={colors.gray[400]} />
-        <Text style={styles.messageText}>Permiso de cámara denegado</Text>
-        <Text style={styles.subText}>Habilita el permiso en la configuración del dispositivo</Text>
-        <TouchableOpacity style={styles.manualButton} onPress={() => setShowManual(true)}>
+        <Text style={styles.messageText}>Permiso de cámara requerido</Text>
+        <Text style={styles.subText}>Se necesita acceso a la cámara para escanear códigos de barras</Text>
+        <TouchableOpacity style={styles.manualButton} onPress={requestPermission}>
+          <Ionicons name="camera-outline" size={20} color={colors.white} />
+          <Text style={styles.manualButtonText}>Permitir cámara</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.manualButton, { backgroundColor: colors.gray[600], marginTop: 12 }]} onPress={() => setShowManual(true)}>
           <Ionicons name="keypad-outline" size={20} color={colors.white} />
           <Text style={styles.manualButtonText}>Ingresar código manual</Text>
         </TouchableOpacity>
@@ -120,9 +116,13 @@ export default function BarcodeScannerScreen({ navigation, route }: BarcodeScann
     <View style={styles.container}>
       {!showManual ? (
         <>
-          <BarCodeScanner
-            onBarCodeScanned={scanned ? undefined : handleBarCodeScanned}
+          <CameraView
             style={StyleSheet.absoluteFillObject}
+            facing="back"
+            barcodeScannerSettings={{
+              barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39', 'code93', 'itf14', 'codabar', 'qr'],
+            }}
+            onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
           />
 
           {/* Overlay */}
