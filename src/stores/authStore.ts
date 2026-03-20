@@ -55,7 +55,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     })
 
     // Register push notifications
-    registerForPushNotifications(userId, profile.tenant_id).catch(console.warn)
+    registerForPushNotifications(userId, profile.tenant_id).catch((err) => {
+      console.error('[Auth] Push registration failed:', err)
+    })
 
     return {}
   },
@@ -102,6 +104,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     })
 
     // Register push notifications
-    registerForPushNotifications(userId, profile.tenant_id).catch(console.warn)
+    registerForPushNotifications(userId, profile.tenant_id).catch((err) => {
+      console.error('[Auth] Push registration failed on checkSession:', err)
+    })
   },
 }))

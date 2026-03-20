@@ -41,7 +41,7 @@ export default function LoginScreen() {
           <View style={styles.logoCircle}>
             <Ionicons name="shield-checkmark" size={40} color={colors.primary} />
           </View>
-          <Text style={styles.appName}>Admin Panel</Text>
+          <Text style={styles.appName}>TuStock</Text>
           <Text style={styles.appSubtitle}>Gestiona tu negocio</Text>
         </View>
 

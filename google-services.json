@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "240530618244",
+    "project_id": "tustock-d9436",
+    "storage_bucket": "tustock-d9436.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:240530618244:android:d0b1ecd2e6a7c772138fd1",
+        "android_client_info": {
+          "package_name": "com.bstydev.mobileadmin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD46WhinJnoWMSz8djVohJmYBMKrkxA6YQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
